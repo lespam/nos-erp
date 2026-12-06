@@ -1,0 +1,7 @@
+{% load static %}<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in · NOS</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
+<body><main style="max-width:380px;margin:10vh auto"><div class="card">
+<h1>Dollar Scholars NOS</h1><p class="sub">Funding center · local prototype</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn">Sign in</button></form>
+</div></main></body></html>

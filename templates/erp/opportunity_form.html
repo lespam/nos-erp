@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}{% if opp %}Edit{% else %}New opportunity{% endif %}{% endblock %}
+{% block content %}
+<p class="small"><a href="{% if opp %}{% url 'opportunity' opp.pk %}{% else %}{% url 'home' %}{% endif %}">← Back</a></p>
+<h1>{% if opp %}Edit opportunity{% else %}New opportunity{% endif %}</h1>
+<div class="card" style="max-width:720px"><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn">Save</button></form></div>
+{% endblock %}

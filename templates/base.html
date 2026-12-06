@@ -1,0 +1,27 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}NOS{% endblock %} · Dollar Scholars</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
+<body><div class="shell">
+<nav class="side">
+  <div class="brand">Dollar Scholars NOS</div>
+  <div class="center">Funding center</div>
+  {% with u=request.resolver_match.url_name %}
+  <a href="{% url 'home' %}" class="{% if u == 'home' or u == 'opportunity' or u == 'opportunity_edit' or u == 'opportunity_new' %}on{% endif %}">📊 Pipeline</a>
+  <a href="{% url 'leads' %}" class="{% if u == 'leads' %}on{% endif %}">💡 Leads</a>
+  <a href="{% url 'contacts' %}" class="{% if u == 'contacts' or u == 'contact' or u == 'contact_new' %}on{% endif %}">🏛️ Funders &amp; contacts</a>
+  <a href="{% url 'tasks' %}" class="{% if u == 'tasks' %}on{% endif %}">✅ Tasks</a>
+  <div class="sep"></div>
+  <a href="{% url 'hub' %}">🗂️ Projects</a>
+  <a href="{% url 'swipe' %}">🙋 Volunteer tasks</a>
+  <div class="sep"></div>
+  <a href="{% url 'data' %}" class="{% if u == 'data' %}on{% endif %}">💾 Data &amp; backups</a>
+  {% endwith %}
+  <div class="foot">{% if user.is_authenticated %}Signed in as {{ user.get_username }} ·
+    <form method="post" action="{% url 'logout' %}" style="display:inline">{% csrf_token %}<button class="btn sm ghost">Sign out</button></form>{% endif %}
+    <div>Local data only · v0.1</div></div>
+</nav>
+<main>
+  {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main></div></body></html>

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}{{ contact }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{% url 'contacts' %}">← Funders &amp; contacts</a></p>
+<h1>{{ contact.display_name }}</h1>
+<p class="sub">{{ contact.get_contact_type_display }}{% if contact.organization_type %} · {{ contact.get_organization_type_display }}{% endif %}{% if contact.website %} · <a href="{{ contact.website }}" target="_blank" rel="noopener">website</a>{% endif %}</p>
+<div class="grid g2">
+  <div class="card"><h2>Opportunities</h2><ul class="list">{% for o in opportunities %}<li><a href="{% url 'opportunity' o.pk %}">{{ o.title }}</a><span class="pill stage-{{ o.stage }}">{{ o.get_stage_display }}</span></li>{% empty %}<li class="muted">None.</li>{% endfor %}</ul></div>
+  <div class="card"><h2>Tasks</h2><ul class="list">{% for w in work_items %}<li><span>{{ w.title }}</span><span class="pill">{{ w.get_status_display }}</span></li>{% empty %}<li class="muted">None.</li>{% endfor %}</ul></div>
+</div>
+<div class="card" style="margin-top:14px"><h2>Activity</h2><ul class="list">{% for a in activities %}<li><span><strong>{{ a.get_activity_type_display }}</strong> · {{ a.subject }}</span><span class="small muted">{{ a.date|date:"M j, Y" }}</span></li>{% empty %}<li class="muted">No activity yet.</li>{% endfor %}</ul></div>
+{% endblock %}

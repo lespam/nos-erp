@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}Data & backups{% endblock %}
+{% block content %}
+<h1>Data &amp; backups</h1>
+<p class="sub">Your data lives only on this computer, in <code>{{ data_dir }}</code>. Nothing is sent to GitHub or the cloud.</p>
+<div class="grid g2">
+  <div class="card"><h2>Grants tracker (Excel)</h2>
+    <p class="small">Same layout as the funding team's Google Sheet: sheet "Assignments", columns Grants · Status · Start date · Due on · Grant Description · Link.</p>
+    <p><a class="btn" href="{% url 'export_xlsx' %}">⬇ Download .xlsx</a></p>
+    <form method="post" action="{% url 'import_xlsx' %}" enctype="multipart/form-data">{% csrf_token %}
+      <label>Import or update from a tracker .xlsx (matched by grant name)</label>
+      <div class="row"><input type="file" name="file" accept=".xlsx" style="max-width:320px"><button class="btn ghost sm">Import</button></div></form>
+  </div>
+  <div class="card"><h2>Backup (.zip)</h2>
+    <p class="small">One zip with every record and the audit log, checked with a checksum. It contains personal data: keep it in a private folder.</p>
+    <p><a class="btn" href="{% url 'backup_zip' %}">⬇ Download backup</a></p>
+    {% if db_empty %}
+    <form method="post" action="{% url 'restore_zip' %}" enctype="multipart/form-data">{% csrf_token %}
+      <label>Restore a backup into this empty database</label>
+      <div class="row"><input type="file" name="file" accept=".zip" style="max-width:320px"><button class="btn ghost sm">Restore</button></div></form>
+    {% else %}<p class="small muted">To restore over existing data, run <code>python manage.py restore backup.zip --fresh</code> (the current database is kept as a .bak file).</p>{% endif %}
+  </div>
+</div>
+<div class="card" style="margin-top:14px"><h2>Audit log (latest 50)</h2>
+<p class="small muted">Insert-only. Personal values are never stored, only that they changed.</p>
+<table><tr><th>When</th><th>Who</th><th>Action</th><th>Record</th><th>Changes</th></tr>
+{% for e in events %}<tr class="small"><td>{{ e.at|date:"M j, H:i" }}</td><td>{{ e.actor }}</td><td>{{ e.action }}</td><td>{{ e.target }}</td><td>{% for k, v in e.changes.items %}<div><span class="muted">{{ k }}:</span> {{ v|truncatechars:60 }}</div>{% endfor %}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

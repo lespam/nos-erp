@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% block title %}Pipeline{% endblock %}
+{% block content %}
+<div class="row" style="justify-content:space-between">
+  <div><h1>Funding pipeline</h1><p class="sub">From first idea to signed award. One record per opportunity.</p></div>
+  <div class="row"><a class="btn ghost" href="{% url 'export_xlsx' %}">⬇ Grants tracker (.xlsx)</a>
+  <a class="btn" href="{% url 'opportunity_new' %}">+ Opportunity</a></div>
+</div>
+
+<div class="grid g3" style="margin-bottom:14px">
+  <div class="card kpi"><div class="n">{{ totals.open_count }}</div><div class="l">Open opportunities</div></div>
+  <div class="card kpi"><div class="n">${{ totals.open_requested|floatformat:"0g" }}</div><div class="l">Requested, open pipeline (known amounts)</div></div>
+  <div class="card kpi"><div class="n">${{ totals.won_awarded|floatformat:"0g" }}</div><div class="l">Awarded</div></div>
+</div>
+
+<div class="grid g2" style="margin-bottom:14px">
+  <div class="card">
+    <h2>Needs attention</h2>
+    <ul class="list">
+      {% for o in deadlines %}
+      <li><a href="{% url 'opportunity' o.pk %}">{{ o.title }}</a>
+        {% if o.deadline < today %}<span class="pill due">Overdue · {{ o.deadline|date:"M j" }}</span>
+        {% elif o.deadline == today %}<span class="pill due">Due today</span>
+        {% else %}<span class="pill soon">{{ o.deadline|timeuntil:today }} left · {{ o.deadline|date:"M j" }}</span>{% endif %}</li>
+      {% endfor %}
+      {% for l in leads_due %}
+      <li><a href="{% url 'leads' %}">Lead: {{ l.label }}</a><span class="pill soon">Review was due {{ l.review_by|date:"M j" }}</span></li>
+      {% endfor %}
+      {% if missing_program %}<li><span>{{ missing_program|length }} open opportunit{{ missing_program|length|pluralize:"y,ies" }} without a foundation program</span><span class="pill">Assign for reports</span></li>{% endif %}
+      {% if not deadlines and not leads_due and not missing_program %}<li class="muted">Nothing urgent in the next 30 days.</li>{% endif %}
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Next tasks</h2>
+    <ul class="list">
+      {% for w in work_items %}
+      <li><span>{{ w.title }}<br><span class="small muted">{{ w.owner|default:"Unassigned" }}{% if w.funding_opportunity %} · {{ w.funding_opportunity.title|truncatechars:34 }}{% endif %}</span></span>
+        {% if w.due_date %}<span class="pill {% if w.due_date <= today %}due{% endif %}">{{ w.due_date|date:"M j" }}</span>{% endif %}</li>
+      {% empty %}<li class="muted">No open tasks.</li>{% endfor %}
+    </ul>
+    <a class="small" href="{% url 'tasks' %}">All tasks →</a>
+  </div>
+</div>
+
+<div class="board">
+  {% for c in columns %}
+  <div class="col"><h3>{{ c.label }} · {{ c.items|length }}</h3>
+    {% for o in c.items %}{% include "erp/_opp_card.html" %}{% empty %}<div class="small muted" style="padding:4px">Empty</div>{% endfor %}
+  </div>
+  {% endfor %}
+</div>
+<p class="small muted" style="margin-top:12px">Closed: {{ closed.won|default:0 }} won · {{ closed.lost|default:0 }} lost · {{ closed.dropped|default:0 }} dropped (kept with their reason for win/loss reports).</p>
+{% endblock %}

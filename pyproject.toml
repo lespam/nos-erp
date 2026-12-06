@@ -1,0 +1,17 @@
+[project]
+name = "nos-erp"
+version = "0.1.0"
+description = "Local-first nonprofit ERP with a CRM experience (funding registry pilot)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "nos.settings"
+python_files = ["test_*.py"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

@@ -1,0 +1,12 @@
+<a class="opp" href="{% url 'opportunity' o.pk %}">
+  <div class="t">{{ o.title }}</div>
+  <div class="m">
+    {% if o.amount_text %}<span>{{ o.amount_text }}</span>{% elif o.amount_requested %}<span>${{ o.amount_requested|floatformat:"0g" }}</span>{% endif %}
+    {% if o.deadline %}
+      {% if o.deadline < today %}<span class="pill due">Overdue {{ o.deadline|date:"M j" }}</span>
+      {% elif o.deadline == today %}<span class="pill due">Due today</span>
+      {% else %}<span class="pill soon">Due {{ o.deadline|date:"M j, Y" }}</span>{% endif %}
+    {% elif o.deadline_note %}<span class="pill">Due: {{ o.deadline_note|truncatechars:24 }}</span>{% endif %}
+    {% if not o.program_id %}<span class="pill">No program</span>{% endif %}
+  </div>
+</a>

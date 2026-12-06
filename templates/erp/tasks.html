@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Tasks{% endblock %}
+{% block content %}
+<h1>Tasks</h1><p class="sub">Tasks linked to funders and opportunities. The Projects hub shows the same tasks by project.</p>
+<div class="card"><table><tr><th>Task</th><th>Linked to</th><th>Due</th><th>Owner</th><th></th></tr>
+{% for w in open_items %}<tr><td>{{ w.title }}</td>
+<td class="small">{% if w.funding_opportunity %}<a href="{% url 'opportunity' w.funding_opportunity_id %}">{{ w.funding_opportunity.title|truncatechars:45 }}</a>{% elif w.project %}{{ w.project }}{% endif %}</td>
+<td>{% if w.due_date %}<span class="pill {% if w.due_date <= today %}due{% endif %}">{{ w.due_date|date:"M j" }}</span>{% endif %}</td>
+<td class="small">{{ w.owner|default:"—" }}</td>
+<td><form method="post" action="{% url 'task_status' w.pk %}">{% csrf_token %}<input type="hidden" name="status" value="done"><button class="btn sm">Done</button></form></td></tr>
+{% empty %}<tr><td colspan="5" class="muted">No open tasks.</td></tr>{% endfor %}</table></div>
+{% if done_items %}<h2 style="margin-top:18px">Recently done</h2><div class="card"><ul class="list">{% for w in done_items %}<li class="muted">{{ w.title }}</li>{% endfor %}</ul></div>{% endif %}
+{% endblock %}

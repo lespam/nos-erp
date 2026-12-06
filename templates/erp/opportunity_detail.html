@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% block title %}{{ opp.title }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{% url 'home' %}">← Pipeline</a></p>
+<div class="row" style="justify-content:space-between">
+  <div><h1>{{ opp.title }}</h1>
+  <p class="sub">{% if opp.funder %}<a href="{% url 'contact' opp.funder_id %}">{{ opp.funder }}</a> · {% endif %}{{ opp.get_opportunity_type_display }} · <span class="pill stage-{{ opp.stage }}">{{ opp.get_stage_display }}</span>{% if opp.close_reason %} · <span class="muted">{{ opp.close_reason }}</span>{% endif %}</p></div>
+  <a class="btn ghost" href="{% url 'opportunity_edit' opp.pk %}">Edit</a>
+</div>
+
+<div class="grid g2">
+  <div class="grid">
+    <div class="card">
+      <h2>Details</h2>
+      <table>
+        <tr><th>Amount</th><td>{{ opp.amount_text|default:"" }}{% if opp.amount_requested %} <span class="muted">(${{ opp.amount_requested|floatformat:"0g" }} {{ opp.currency }} for reports)</span>{% endif %}</td></tr>
+        <tr><th>Opens</th><td>{{ opp.opens_note|default:"" }}{% if opp.opens_on %} {{ opp.opens_on|date:"M j, Y" }}{% endif %}</td></tr>
+        <tr><th>Due</th><td>{% if opp.deadline %}<strong>{{ opp.deadline|date:"M j, Y" }}</strong> {% endif %}<span class="muted">{{ opp.deadline_note }}</span></td></tr>
+        <tr><th>Program</th><td>{{ opp.program|default:"— not set (needed for reports by program)" }}</td></tr>
+        <tr><th>Owner</th><td>{{ opp.owner|default:"Unassigned" }}</td></tr>
+        <tr><th>Application</th><td>{% if opp.link %}<a href="{{ opp.link }}" target="_blank" rel="noopener">{{ opp.link|truncatechars:60 }}</a>{% endif %}</td></tr>
+        <tr><th>Description</th><td>{{ opp.description|linebreaksbr }}</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Activity</h2>
+      <details><summary>+ Log a call, meeting, email or note</summary>
+        <form method="post" action="{% url 'opportunity_activity' opp.pk %}" style="margin-top:10px">{% csrf_token %}{{ activity_form.as_p }}<button class="btn">Save activity</button></form>
+      </details>
+      <ul class="list timeline" style="margin-top:10px">
+        {% for a in activities %}<li><strong>{{ a.get_activity_type_display }}</strong> · {{ a.subject }} <span class="small muted">{{ a.date|date:"M j" }} · {{ a.contact }}</span>{% if a.details %}<div class="small">{{ a.details|linebreaksbr }}</div>{% endif %}</li>
+        {% empty %}<li class="muted">No activity yet.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="grid" style="align-content:start">
+    <div class="card">
+      <h2>Move stage</h2>
+      <form method="post" action="{% url 'opportunity_stage' opp.pk %}">{% csrf_token %}
+        <p>{{ stage_form.to_stage.label_tag }}{{ stage_form.to_stage }}</p>
+        <p><label>Reason (required for lost or dropped)</label>{{ stage_form.reason }}</p>
+        <p><label>Amount awarded (required for won)</label>{{ stage_form.amount_awarded }}</p>
+        <button class="btn">Update stage</button></form>
+      {% if award %}<p class="small" style="margin-top:10px"><span class="pill ok">Award</span> ${{ award.amount_awarded|floatformat:"0g" }} {{ award.currency }} · {{ award.get_restriction_display }}</p>{% endif %}
+    </div>
+    <div class="card">
+      <h2>Tasks</h2>
+      <ul class="list">{% for w in work_items %}<li><span>{{ w.title }}</span><span class="pill {% if w.status == 'done' %}ok{% endif %}">{{ w.get_status_display }}</span></li>{% empty %}<li class="muted">No tasks.</li>{% endfor %}</ul>
+      <form method="post" action="{% url 'opportunity_task' opp.pk %}" style="margin-top:8px">{% csrf_token %}{{ work_form.title }}<div class="row" style="margin-top:6px">{{ work_form.due_date }}<button class="btn sm">Add task</button></div></form>
+    </div>
+    <div class="card">
+      <h2>Stage history</h2>
+      <ul class="list">{% for h in history %}<li class="small"><span>{% if h.from_stage %}{{ h.get_from_stage_display }} → {% endif %}<strong>{{ h.get_to_stage_display }}</strong>{% if h.reason %}<br><span class="muted">{{ h.reason }}</span>{% endif %}</span><span class="muted">{{ h.changed_at|date:"M j, H:i" }}<br>{{ h.changed_by|default:"" }}</span></li>{% endfor %}</ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
