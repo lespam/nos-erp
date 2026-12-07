@@ -20,12 +20,14 @@ class Program(models.Model):
     name = models.CharField(max_length=120)
     is_active = models.BooleanField(default=True)
 
+
 class Project(models.Model):
     program = models.ForeignKey(Program, on_delete=models.PROTECT)
     name = models.CharField(max_length=160)
     start_date = models.DateField()
     end_date = models.DateField(null=True, blank=True)
     status = models.CharField(max_length=20)  # planned/active/closed
+
 
 class Grant(models.Model):
     funder_contact_id = models.PositiveBigIntegerField()  # crm.Contact
@@ -35,6 +37,7 @@ class Grant(models.Model):
     start_date = models.DateField()
     end_date = models.DateField()
     restriction = models.CharField(max_length=20)  # unrestricted/program/project
+
 
 class GrantAllocation(models.Model):
     grant = models.ForeignKey(Grant, on_delete=models.PROTECT)
