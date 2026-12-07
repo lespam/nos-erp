@@ -10,7 +10,7 @@ from django.views.decorators.http import require_POST
 
 from audit.models import AuditEvent
 
-from . import backup, grezzia_xlsx, services
+from . import backup, services, tracker_xlsx
 
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
@@ -46,7 +46,7 @@ def import_xlsx(request):
         return redirect("data")
     try:
         result = services.import_tracker(upload.read(), user=request.user)
-    except grezzia_xlsx.TrackerFormatError as exc:
+    except tracker_xlsx.TrackerFormatError as exc:
         messages.error(request, str(exc))
         return redirect("data")
     messages.success(

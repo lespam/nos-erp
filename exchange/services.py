@@ -11,7 +11,7 @@ from crm import services as crm_services
 from erp import services as erp_services
 from erp.models import FundingOpportunity, Stage
 
-from . import grezzia_xlsx
+from . import tracker_xlsx
 
 
 @dataclass
@@ -23,7 +23,7 @@ class ImportResult:
 
 def export_tracker(*, user) -> bytes:
     opps = FundingOpportunity.objects.order_by("sort_order", "id")
-    data = grezzia_xlsx.build_workbook(opps)
+    data = tracker_xlsx.build_workbook(opps)
     audit.record(
         actor=user,
         action="export.grants_tracker_xlsx",
@@ -35,7 +35,7 @@ def export_tracker(*, user) -> bytes:
 
 @transaction.atomic
 def import_tracker(data: bytes, *, user) -> ImportResult:
-    rows = grezzia_xlsx.read_workbook(data)
+    rows = tracker_xlsx.read_workbook(data)
     result = ImportResult()
     actor = f"agent:tracker-import on behalf of user:{user.get_username()}"
     for position, row in enumerate(rows, start=1):
@@ -80,7 +80,7 @@ def import_tracker(data: bytes, *, user) -> ImportResult:
 
 def _sync_stage(opp: FundingOpportunity, row, *, user, actor) -> bool:
     """Move the stage only when the tracker status really differs from the ERP stage."""
-    if grezzia_xlsx.STAGE_TO_STATUS[opp.stage] == row.status or opp.stage == Stage.WON:
+    if tracker_xlsx.STAGE_TO_STATUS[opp.stage] == row.status or opp.stage == Stage.WON:
         return False
     reason = "Marked Skipped in the grants tracker" if row.stage == Stage.DROPPED else ""
     erp_services.change_stage(opp, user=user, to_stage=row.stage, reason=reason, actor=actor)

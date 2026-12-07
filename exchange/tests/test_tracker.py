@@ -6,7 +6,7 @@ from openpyxl import load_workbook
 
 from erp import services as erp
 from erp.models import FundingOpportunity, Stage
-from exchange import grezzia_xlsx, services
+from exchange import services, tracker_xlsx
 
 
 def _opp(user, **kw):
@@ -26,7 +26,7 @@ def test_export_matches_tracker_layout(user):
     ws = wb["Assignments"]
     assert ws["B2"].value == "GRANTS TRACKER"
     assert "C2:E2" in {str(r) for r in ws.merged_cells.ranges}
-    assert [ws.cell(3, c).value for c in range(2, 8)] == grezzia_xlsx.HEADERS
+    assert [ws.cell(3, c).value for c in range(2, 8)] == tracker_xlsx.HEADERS
     assert ws["B6"].value == "Example Fund — Seed Grant"
     assert ws["C6"].value == "Not started"
     assert ws["D6"].value == "now"
@@ -38,17 +38,17 @@ def test_export_matches_tracker_layout(user):
 
 
 def test_parse_dates_and_amounts():
-    assert grezzia_xlsx._parse_date("TBD") == (None, "TBD")
-    assert grezzia_xlsx._parse_date("March 12, 2027, at 5 p.m. ET") == (
+    assert tracker_xlsx._parse_date("TBD") == (None, "TBD")
+    assert tracker_xlsx._parse_date("March 12, 2027, at 5 p.m. ET") == (
         dt.date(2027, 3, 12),
         "March 12, 2027, at 5 p.m. ET",
     )
-    assert grezzia_xlsx._parse_date("12/31/2026") == (dt.date(2026, 12, 31), "")
-    assert grezzia_xlsx._parse_amount("$2,000-$10,000; funds things") == (
+    assert tracker_xlsx._parse_date("12/31/2026") == (dt.date(2026, 12, 31), "")
+    assert tracker_xlsx._parse_amount("$2,000-$10,000; funds things") == (
         "$2,000-$10,000",
         Decimal("10000"),
     )
-    assert grezzia_xlsx._parse_amount("Grant Varies; local") == ("Grant Varies", None)
+    assert tracker_xlsx._parse_amount("Grant Varies; local") == ("Grant Varies", None)
 
 
 def test_round_trip_is_idempotent_and_maps_status(user):
