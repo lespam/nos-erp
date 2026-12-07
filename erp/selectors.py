@@ -32,10 +32,12 @@ def closed_counts():
 
 
 def deadlines(days: int = 30):
-    """Open opportunities with a deadline in the next `days` days, plus overdue ones."""
+    """Not-yet-submitted opportunities due in the next `days` days, plus overdue ones."""
     limit = today() + dt.timedelta(days=days)
     return (
-        FundingOpportunity.objects.filter(stage__in=OPEN_STAGES, deadline__isnull=False)
+        FundingOpportunity.objects.filter(
+            stage__in=(Stage.PROSPECT, Stage.APPLYING), deadline__isnull=False
+        )
         .filter(deadline__lte=limit)
         .select_related("funder")
         .order_by("deadline")

@@ -2,7 +2,8 @@
   <div class="t">{{ o.title }}</div>
   <div class="m">
     {% if o.amount_text %}<span>{{ o.amount_text }}</span>{% elif o.amount_requested %}<span>${{ o.amount_requested|floatformat:"0g" }}</span>{% endif %}
-    {% if o.deadline %}
+    {% if o.deadline and o.stage == "submitted" %}<span class="pill">Submitted · due {{ o.deadline|date:"M j" }}</span>
+    {% elif o.deadline %}
       {% if o.deadline < today %}<span class="pill due">Overdue {{ o.deadline|date:"M j" }}</span>
       {% elif o.deadline == today %}<span class="pill due">Due today</span>
       {% else %}<span class="pill soon">Due {{ o.deadline|date:"M j, Y" }}</span>{% endif %}

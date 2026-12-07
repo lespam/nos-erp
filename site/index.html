@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOS ERP · Funding center prototype</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#1f2933;--muted:#667085;--bg:#f7f7f5;--line:#e4e4e0;--accent:#2f6b3a;--soft:#d9ead3;--gold:#cca777}
+*{box-sizing:border-box}body{margin:0;font-family:"Open Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+header{background:#fff;border-bottom:4px solid var(--gold)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header .wrap{padding:44px 20px 36px}
+h1{font-size:34px;margin:0 0 8px}h2{font-size:22px;margin:40px 0 12px}
+.lead{font-size:18px;color:var(--muted);max-width:720px;margin:0 0 20px}
+.note{background:var(--soft);border-radius:10px;padding:12px 16px;display:inline-block}
+.btn{display:inline-block;background:var(--accent);color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600;margin-right:8px}
+.btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h3{margin:0 0 6px;font-size:16px}
+figure{margin:0 0 26px}figure img{width:100%;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.06)}
+figcaption{color:var(--muted);font-size:14px;margin-top:6px}
+code,pre{background:#fff;border:1px solid var(--line);border-radius:6px}code{padding:1px 5px}pre{padding:12px;overflow:auto}
+footer{color:var(--muted);font-size:13px;padding:40px 0}
+@media(max-width:800px){.cards{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div class="wrap">
+<h1>NOS ERP · Funding center</h1>
+<p class="lead">A local-first nonprofit ERP with a CRM experience. It follows every funding opportunity from the first idea to the signed award, for the Dollar Scholars Foundation Nonprofit Operating System.</p>
+<p><a class="btn" href="https://github.com/lespam/nos-erp">View the code</a>
+<a class="btn ghost" href="https://github.com/lespam/nos-erp#run-it-on-your-computer">Run it on your computer</a></p>
+<p class="note"><strong>The code is public. The data is not.</strong> The app runs on your own computer and keeps records in a folder outside the repository. Screenshots below use fictional data.</p>
+</div></header>
+<main class="wrap">
+<h2>What it does</h2>
+<div class="cards">
+<div class="card"><h3>One record per opportunity</h3>Prospect → applying → submitted → won, lost or dropped. Every stage change is kept with who and why.</div>
+<div class="card"><h3>Works with your spreadsheet</h3>Exports and imports the funding team's grants tracker layout, so nobody loses their sheet.</div>
+<div class="card"><h3>Private and traceable</h3>Data stays on your computer, moves as a checked zip backup, and every change writes an insert-only audit log.</div>
+</div>
+<h2>Screens</h2>
+<figure><img src="img/pipeline.png" alt="Pipeline board with deadlines that need attention"><figcaption>Pipeline: open opportunities by stage, deadlines and leads that need a decision.</figcaption></figure>
+<figure><img src="img/opportunity.png" alt="Opportunity detail with stage history and tasks"><figcaption>Opportunity: details, stage changes with required reasons, tasks and activity.</figcaption></figure>
+<figure><img src="img/leads.png" alt="Leads list with qualify and close actions"><figcaption>Leads: ideas and referrals stay separate until someone qualifies them.</figcaption></figure>
+<figure><img src="img/data.png" alt="Data page with Excel export, zip backup and audit log"><figcaption>Data &amp; backups: Excel tracker, zip backup and restore, audit log.</figcaption></figure>
+<h2>Try it</h2>
+<pre>git clone https://github.com/lespam/nos-erp
+cd nos-erp
+# Windows: double-click run-local.bat
+./run-local.sh</pre>
+</main>
+<footer class="wrap">MIT License · Built with Django · Prototype v0.1</footer>
+</body></html>

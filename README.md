@@ -9,6 +9,8 @@ each opportunity from first idea to signed award.
 > in a folder outside this repository. Nothing in this repo contains real
 > contacts, grants or notes. See [docs/PRIVACY.md](docs/PRIVACY.md).
 
+Project page: https://lespam.github.io/nos-erp/ (fictional screenshots only).
+
 ## What it does
 
 | Screen | Purpose |

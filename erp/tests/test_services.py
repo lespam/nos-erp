@@ -41,3 +41,14 @@ def test_won_creates_award_and_keeps_requested(opp, user):
 def test_update_rejects_stage_field(opp, user):
     with pytest.raises(ValidationError):
         services.update_opportunity(opp, user=user, stage=Stage.WON)
+
+
+def test_submitted_is_not_in_deadlines(user):
+    import datetime as dt
+
+    from erp import selectors
+
+    o = services.create_opportunity(user=user, title="Late", deadline=dt.date(2020, 1, 1))
+    assert o in selectors.deadlines()
+    services.change_stage(o, user=user, to_stage=Stage.SUBMITTED)
+    assert o not in selectors.deadlines()
