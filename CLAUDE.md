@@ -3,7 +3,8 @@
 Guidance for AI assistants working in this repository.
 
 Start with `docs/HANDOFF.md` (goals, data model, open decisions, Volunteers site integration),
-then the architecture decisions in `docs/adr/`, then `README.md`.
+then `docs/README.md` (index of designs and ADRs), the decisions in `docs/adr/`,
+the designs in `docs/design/`, and finally `README.md`.
 
 Rules:
 - Les and Jeff jointly approve architecture changes (ADR-008): a change to an ADR is a new ADR in a PR.

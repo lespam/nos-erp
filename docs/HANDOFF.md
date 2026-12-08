@@ -2,6 +2,7 @@
 
 Prepared: 2026-12-07 · From: Les (development lead) · For: Jeff (executive director) and the Claude that Jeff works with
 Repository: https://github.com/lespam/nos-erp (code only, public)
+Frozen copy for Jeff: branch `jeff-handoff` (clone or import it into your own repository)
 
 This document is written so that an AI assistant can read it and help Jeff
 review the project and plan the integration with the Volunteers site.
@@ -27,9 +28,9 @@ at $0 new cost, with a review every 2 weeks and a go/stop decision at day 90.
 | ERP/CRM prototype v0.1 (`nos-erp`) | Working, local-first, CI green | `github.com/lespam/nos-erp` |
 | Project page with fictional screenshots | Published | https://lespam.github.io/nos-erp/ |
 | Architecture decisions ADR-003 to ADR-011 | Approved by Les | `docs/adr/` (added with this handoff) |
-| ADR-012 local-first pilot | Proposed | `docs/adr/` in the repo |
-| Volunteer task discovery ("swipe") prototype | Static HTML mock (internal names, kept outside the repo) | shared by Les |
-| Projects hub prototype | Static HTML mock (contains internal names, not included) | described in section 6 |
+| ADR-012 to ADR-016 | Proposed | `docs/adr/` |
+| Volunteer task discovery ("swipe") | Rules and model: `docs/design/volunteer-task-discovery.md`; HTML mock shared by Les | |
+| Projects hub and tasks design | `docs/design/project-hub-and-tasks.md`; HTML mock not included (internal names) | |
 | Pitch deck with live demos | Shared separately by Les | not in this package |
 
 ### Stack of `nos-erp`
@@ -58,6 +59,10 @@ every new or changed ADR needs both approvals on a pull request.
 | 010 | Nightly encrypted off-server backups (Azure Blob, immutable), quarterly tested restore, no secrets in repo, SSH keys only, breach runbook. |
 | 011 | `erp.Program` = permanent foundation program; `erp.Project` = dated work under one program; funding allocated to programs/projects. `core.Program` (class/curriculum program on the public site) is a different thing and stays unchanged. |
 | 012 (proposed) | The pilot runs on the user's computer with SQLite, data folder outside the repo, zip backups, Excel export in the team's sheet layout. Same schema and services as production, so moving to PostgreSQL is a settings change plus a restore. |
+| 013 (proposed) | One PostgreSQL database with schemas `crm`, `erp`, `volunteers`; foreign keys across schemas; personal data only in `crm`. Amends 004. |
+| 014 (proposed) | New roles `nos-fondeo` (own pipeline, no money) and `nos-analisis` (read-only reporting, no personal data). Amends 006. |
+| 015 (proposed) | One `FundingOpportunity` from prospect to won/lost with `StageChange` history; `Grant` renamed `GrantAward`, created on win. Amends 011. |
+| 016 (proposed) | Tasks only in `erp.WorkItem`; no Asana now; Teams = alerts, SharePoint = files, GitHub = public issues and evidence. |
 
 ## 4. Data model (as built in v0.1)
 
@@ -78,8 +83,8 @@ audit.AuditEvent       insert-only log (ADR-007)
 Rules enforced in services: lost or dropped needs a reason; won needs the awarded
 amount and creates a `GrantAward`; the requested amount is never overwritten; nothing is hard-deleted.
 
-Planned later (designed, not built): `GrantAllocation` (award → program/project amounts),
-`GrantPayment` (receivable), `Expense`, `TimeEntry` (hours × approved rate).
+Planned later (designed, not built): `GrantAllocation`, `GrantPayment`, `Expense`, `TimeEntry`.
+Full model, rules and roles: `docs/design/data-model.md`.
 
 ## 5. Privacy rules (must survive any integration)
 
@@ -113,16 +118,18 @@ data page (Excel export/import, backup/restore, audit log). See the repo README.
 
 ## 7. Open decisions (need Jeff)
 
-| # | Decision | Les's position | Needs |
+| # | Decision | Les's position | Document |
 |---|---|---|---|
-| 1 | Approve the 90-day pilot of the funding registry | Yes | Jeff (and Board vote planned before 2027-01-08) |
-| 2 | **Tasks live only in `erp.WorkItem`**; `crm.Activity` holds only calls, meetings, emails, notes. An activity's "next step" creates a WorkItem. | Approved by Les 2026-12-06 | Jeff (ADR-008) |
-| 3 | **Do not buy Asana now.** NOS is the only home for tasks; revisit 2027-03-31 or if a funder requires it; any Asana use later = one-way sync. | Recommended | Jeff |
-| 4 | **ADR-004 amendment:** one PostgreSQL database with schemas `crm`, `erp`, `volunteers` (instead of separate databases); PII stays in `crm`, others link by `contact_id`. | Approved by Les 2026-12-05/06 | Jeff (ADR-008) |
-| 5 | Replace ADR-011's `erp.Grant` with `FundingOpportunity` + `GrantAward` (one record from prospect to award). | Approved by Les | Jeff (ADR-008) |
-| 6 | **ADR-006 amendment:** pipeline roles — pipeline leads (all), `nos-fondeo` (edit own + see unassigned), `nos-analisis` (read-only reporting views, no PII). | Approved by Les | Jeff (ADR-008) |
-| 7 | ADR-012 (local-first SQLite pilot) | Proposed | Jeff (ADR-008) |
-| 8 | Keep ADR-003…011 in this repository under `docs/adr/` | Proposed | Jeff review |
+| 1 | Approve the 90-day pilot of the funding registry | Yes | Board vote planned before 2027-01-08 |
+| 2 | Tasks live only in `erp.WorkItem`; do not buy Asana now | Approved by Les | ADR-016 |
+| 3 | One PostgreSQL database with schemas `crm`, `erp`, `volunteers` | Approved by Les | ADR-013 (amends 004) |
+| 4 | Funding and analysis roles | Approved by Les | ADR-014 (amends 006) |
+| 5 | One funding opportunity record; `Grant` becomes `GrantAward` | Approved by Les | ADR-015 (amends 011) |
+| 6 | Local-first SQLite pilot | Proposed | ADR-012 |
+| 7 | Volunteer task discovery rules | Proposed | `design/volunteer-task-discovery.md` |
+
+Under ADR-008, Jeff approves an ADR by approving its pull request.
+Full designs: `docs/design/` (index in `docs/README.md`).
 
 ## 8. Integration with the Volunteers site
 
@@ -170,7 +177,7 @@ Suggested order:
 6. Do you prefer the "apps inside the site" approach (recommended) or a separate service with an API?
 7. Should open tasks be visible to anonymous visitors (with a "join" call to action), or only to signed-in volunteers?
 8. Who reviews volunteer credit claims besides Les and you?
-9. Are you OK with decisions 2–8 in section 7, or do you want to discuss any of them first?
+9. Are you OK with decisions 2–7 in section 7, or do you want to discuss any of them first?
 
 ## 9. Rules for an AI assistant working on this
 

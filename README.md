@@ -10,6 +10,7 @@ each opportunity from first idea to signed award.
 > contacts, grants or notes. See [docs/PRIVACY.md](docs/PRIVACY.md).
 
 Project page: https://lespam.github.io/nos-erp/ (fictional screenshots only).
+Documentation and architecture decisions: [docs/README.md](docs/README.md). Handoff: [docs/HANDOFF.md](docs/HANDOFF.md).
 
 ## What it does
 
