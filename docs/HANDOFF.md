@@ -54,9 +54,9 @@ every new or changed ADR needs both approvals on a pull request.
 | 005 | One owner per entity; only the owner writes it. Files live in SharePoint (store the Graph ID). Reporting in Python over read-only `reporting` views; Power BI optional. |
 | 006 | **Entra ID authenticates, Django authorizes.** Staff roles from Entra groups synced at sign-in; volunteers sign in as **B2B guests** and get the Volunteer group. Link users by Entra `oid`, never by email. |
 | 007 | One `audit_event` table per database, same structure, **INSERT-only**, never stores personal values (only that a field changed). Supports AI agents (`actor` + `on_behalf_of`). Financial retention 7 years. |
-| 008 | Les + Jeff approve every ADR via PR until 2027-12-01. 7-day response window. |
+| 008 | Private. Shared directly with the technical governance board. |
 | 009 | One repo; every app has `models/services/selectors/api/tests/README`. **An app never imports another app's models**; it calls the other app's services or selectors. Protected `main`, PR + review + CI. Code and docs in English. |
-| 010 | Nightly encrypted off-server backups (Azure Blob, immutable), quarterly tested restore, no secrets in repo, SSH keys only, breach runbook. |
+| 010 | Private. Shared directly with the technical governance board. |
 | 011 | `erp.Program` = permanent foundation program; `erp.Project` = dated work under one program; funding allocated to programs/projects. `core.Program` (class/curriculum program on the public site) is a different thing and stays unchanged. |
 | 012 (proposed) | The pilot runs on the user's computer with SQLite, data folder outside the repo, zip backups, Excel export in the team's sheet layout. Same schema and services as production, so moving to PostgreSQL is a settings change plus a restore. |
 | 013 (proposed) | One PostgreSQL database with schemas `crm`, `erp`, `volunteers`; foreign keys across schemas; personal data only in `crm`. Amends 004. |
