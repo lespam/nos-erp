@@ -19,9 +19,9 @@ Start here: [HANDOFF.md](HANDOFF.md).
 | [005](adr/ADR-005-data-ownership-and-reporting.md) | Data ownership and Python reporting | Approved |
 | [006](adr/ADR-006-identity-and-roles.md) | Identity and roles | Approved; amended by 014 if approved |
 | [007](adr/ADR-007-single-audit-model.md) | Single audit model | Approved |
-| [008](adr/ADR-008-technical-governance-board.md) | Technical Governance Board | Approved |
+| [008](adr/ADR-008-technical-governance-board.md) | Private (shared directly) | Approved |
 | [009](adr/ADR-009-repository-and-code-standards.md) | Repository and code standards | Approved |
-| [010](adr/ADR-010-security-baseline.md) | Security baseline | Approved |
+| [010](adr/ADR-010-security-baseline.md) | Private (shared directly) | Approved |
 | [011](adr/ADR-011-grants-programs-projects.md) | Grants, foundation programs, projects | Approved; amended by 015 if approved |
 | [012](adr/ADR-012-local-first-prototype.md) | Local-first prototype for the pilot | Proposed |
 | [013](adr/ADR-013-one-database-with-schemas.md) | One database with schemas | Proposed |
