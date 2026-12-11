@@ -75,6 +75,7 @@ class Lead(models.Model):
         QUALIFIED = "qualified", "Qualified"
         DROPPED = "dropped", "Dropped"
         EXPIRED = "expired", "Expired"
+        ARCHIVED = "archived", "Archived"
 
     source = models.CharField(max_length=20, choices=Source.choices, default=Source.IDEA)
     source_list = models.CharField(max_length=200, blank=True)
@@ -96,6 +97,7 @@ class Lead(models.Model):
     opportunity = models.ForeignKey(
         "erp.FundingOpportunity", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )
+    archived_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

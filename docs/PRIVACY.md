@@ -5,7 +5,7 @@
    if any of them is committed.
 2. **Data lives outside the repo** in `NOS_DATA_DIR` (default `~/NOS-data`).
    Settings refuse a data folder inside the repository.
-3. **Demo data is fictional.** `seed_demo` uses invented names on example.org.
+3. **No demo or sample data** in this version: the database starts empty.
 4. **Backups and exports contain personal data.** Keep them in a private folder.
    Do not attach them to GitHub issues or pull requests.
 5. **The audit log never stores personal values**, only that a field changed (ADR-007).

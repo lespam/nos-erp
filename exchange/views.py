@@ -1,9 +1,7 @@
-import mimetypes
-
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import FileResponse, Http404, HttpResponse
+from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -79,22 +77,3 @@ def restore_zip(request):
         return redirect("data")
     messages.success(request, "Backup restored.")
     return redirect("home")
-
-
-DEMO_PAGES = {"hub": "hub/projects-demo.html", "swipe": "swipe/swipe-demo.html"}
-
-
-@login_required
-def demo_page(request, section, filename=None):
-    """Serve the local-only prototype pages (Projects hub, Volunteer tasks).
-
-    They are copied into NOS_DATA_DIR/demo_pages because they contain internal names.
-    """
-    rel = DEMO_PAGES.get(section)
-    if rel is None or (filename and f"{section}/{filename}" != rel):
-        raise Http404
-    path = settings.DATA_DIR / "demo_pages" / rel
-    if not path.exists():
-        return render(request, "exchange/demo_missing.html", {"path": path}, status=404)
-    ctype = mimetypes.guess_type(path.name)[0] or "text/html"
-    return FileResponse(open(path, "rb"), content_type=ctype)

@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Edit lead{% endblock %}
+{% block content %}
+<h1>Edit lead</h1><p class="sub">{{ lead.label }}</p>
+<div class="card"><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn">Save</button> <a href="{% url 'leads' %}">Cancel</a></form></div>
+{% endblock %}

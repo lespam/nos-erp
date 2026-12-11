@@ -12,8 +12,6 @@
   <a href="{% url 'contacts' %}" class="{% if u == 'contacts' or u == 'contact' or u == 'contact_new' %}on{% endif %}">🏛️ Funders &amp; contacts</a>
   <a href="{% url 'tasks' %}" class="{% if u == 'tasks' %}on{% endif %}">✅ Tasks</a>
   <div class="sep"></div>
-  <a href="{% url 'hub' %}">🗂️ Projects</a>
-  <a href="{% url 'swipe' %}">🙋 Volunteer tasks</a>
   <div class="sep"></div>
   <a href="{% url 'data' %}" class="{% if u == 'data' %}on{% endif %}">💾 Data &amp; backups</a>
   {% endwith %}

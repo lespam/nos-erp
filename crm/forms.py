@@ -39,6 +39,11 @@ class LeadForm(forms.ModelForm):
         labels = {"target_name": "Funder (if known)"}
 
 
+class LeadEditForm(LeadForm):
+    class Meta(LeadForm.Meta):
+        fields = ["description", "target_name", "source", "source_list", "review_by"]
+
+
 class QualifyForm(forms.Form):
     title = forms.CharField(max_length=250)
     program = forms.ModelChoiceField(

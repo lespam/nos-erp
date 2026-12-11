@@ -6,6 +6,7 @@ import datetime as dt
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils import timezone
 
 from audit import services as audit
 from erp import services as erp_services
@@ -66,6 +67,60 @@ def create_lead(*, user, **fields) -> Lead:
     lead.full_clean()
     lead.save()
     audit.record(actor=user, action="lead.create", target=lead, changes={"source": lead.source})
+    return lead
+
+
+LEAD_EDITABLE = ("description", "target_name", "source", "review_by", "source_list", "owner")
+
+
+@transaction.atomic
+def update_lead(lead: Lead, *, user, **fields) -> Lead:
+    """Edit an open lead. Audit lists the changed field names, never the values."""
+    if lead.status != Lead.Status.OPEN:
+        raise ValidationError("Only open leads can be edited.")
+    unknown = set(fields) - set(LEAD_EDITABLE)
+    if unknown:
+        raise ValidationError(f"Cannot edit: {', '.join(sorted(unknown))}.")
+    changed = [k for k, v in fields.items() if getattr(lead, k) != v]
+    for k in changed:
+        setattr(lead, k, fields[k])
+    if changed:
+        lead.full_clean()
+        lead.save(update_fields=changed)
+        audit.record(
+            actor=user, action="lead.update", target=lead, changes={k: "changed" for k in changed}
+        )
+    return lead
+
+
+@transaction.atomic
+def expire_overdue_leads(*, user, today: dt.date | None = None) -> int:
+    """Expire open leads whose review date has passed. Returns how many."""
+    today = today or dt.date.today()
+    overdue = Lead.objects.filter(status=Lead.Status.OPEN, review_by__lt=today)
+    count = 0
+    for lead in overdue:
+        close_lead(
+            lead, user=user, status=Lead.Status.EXPIRED, reason="Review date passed with no action"
+        )
+        count += 1
+    return count
+
+
+@transaction.atomic
+def archive_lead(lead: Lead, *, user) -> Lead:
+    """Hide a closed lead from the lists. The record is kept (no hard deletes)."""
+    if lead.status == Lead.Status.ARCHIVED:
+        return lead
+    if lead.status == Lead.Status.OPEN:
+        raise ValidationError("Close the lead (dropped or expired) before archiving it.")
+    old = lead.status
+    lead.status = Lead.Status.ARCHIVED
+    lead.archived_at = timezone.now()
+    lead.save(update_fields=["status", "archived_at"])
+    audit.record(
+        actor=user, action="lead.archive", target=lead, changes={"status": f"{old} -> archived"}
+    )
     return lead
 
 

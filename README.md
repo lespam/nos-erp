@@ -46,7 +46,7 @@ Try it with fictional data:
 
 ```bash
 python manage.py migrate
-python manage.py seed_demo      # user demo / password demo
+python manage.py first_run          # creates your user; starts with an empty database
 python manage.py runserver
 ```
 

@@ -9,6 +9,7 @@
       <td class="small">{{ l.get_source_display }}</td>
       <td>{% if l.review_by %}<span class="pill {% if l.review_by <= today %}due{% endif %}">{{ l.review_by|date:"M j" }}</span>{% endif %}</td>
       <td style="min-width:220px">
+        <a class="small" href="{% url 'lead_edit' l.pk %}">Edit</a>
         <details><summary>Qualify</summary>
           <form method="post" action="{% url 'lead_qualify' l.pk %}">{% csrf_token %}
             <p><input name="title" value="{{ l.label }}" required></p>
@@ -21,7 +22,10 @@
   </div>
   <div class="card" style="align-self:start"><h2>Capture a lead</h2>
     <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn">Save lead</button></form>
-    {% if closed_leads %}<h2 style="margin-top:18px">Closed</h2><ul class="list small">{% for l in closed_leads %}<li><span>{{ l.label }}</span><span class="pill">{{ l.get_status_display }}</span></li>{% endfor %}</ul>{% endif %}
+    {% if closed_leads %}<h2 style="margin-top:18px">Closed</h2><ul class="list small">{% for l in closed_leads %}<li><span>{{ l.label }}</span><span class="pill">{{ l.get_status_display }}</span>
+      {% if l.status != "qualified" %}<form method="post" action="{% url 'lead_archive' l.pk %}" style="display:inline">{% csrf_token %}<button class="btn sm ghost">Archive</button></form>{% endif %}</li>{% endfor %}</ul>{% endif %}
+    {% if archived_count %}<p class="small muted"><a href="?archived={% if show_archived %}0{% else %}1{% endif %}">{% if show_archived %}Hide{% else %}Show{% endif %} archived ({{ archived_count }})</a></p>{% endif %}
+    {% if show_archived %}<ul class="list small">{% for l in archived_leads %}<li><span>{{ l.label }}</span><span class="pill">Archived</span></li>{% endfor %}</ul>{% endif %}
   </div>
 </div>
 {% endblock %}
